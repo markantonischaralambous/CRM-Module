@@ -1,0 +1,277 @@
+<div class="page-container">
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <span class="stat-number">{{ totalClients }}</span>
+        <span class="stat-label">Total Clients</span>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card active">
+      <mat-card-content>
+        <span class="stat-number">{{ activeCount }}</span>
+        <span class="stat-label">Active</span>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card pending">
+      <mat-card-content>
+        <span class="stat-number">{{ pendingCount }}</span>
+        <span class="stat-label">Pending</span>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card inactive">
+      <mat-card-content>
+        <span class="stat-number">{{ inactiveCount }}</span>
+        <span class="stat-label">Inactive</span>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Create Form -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Add New Client</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form #createForm="ngForm">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Full Name</mat-label>
+            <input matInput [(ngModel)]="newClient.fullName" name="fullName" required #fullName="ngModel" />
+            @if (fullName.invalid && fullName.touched) {
+              <mat-error>Full name is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput [(ngModel)]="newClient.email" name="email" required email #email="ngModel" />
+            @if (email.invalid && email.touched) {
+              @if (email.errors?.['required']) {
+                <mat-error>Email is required</mat-error>
+              } @else if (email.errors?.['email']) {
+                <mat-error>Enter a valid email address</mat-error>
+              }
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Phone (optional)</mat-label>
+            <input matInput [(ngModel)]="newClient.phone" name="phone" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Company Name</mat-label>
+            <input matInput [(ngModel)]="newClient.companyName" name="companyName" required #companyName="ngModel" />
+            @if (companyName.invalid && companyName.touched) {
+              <mat-error>Company name is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="newClient.status" name="status">
+              <mat-option [value]="0">Active</mat-option>
+              <mat-option [value]="1">Pending</mat-option>
+              <mat-option [value]="2">Inactive</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Account Manager (optional)</mat-label>
+            <mat-select [(ngModel)]="newClient.accountManagerId" name="accountManagerId">
+              <mat-option [value]="undefined">— None —</mat-option>
+              @for (manager of accountManagers; track manager.id) {
+                <mat-option [value]="manager.id">
+                  {{ manager.name }} — {{ manager.email }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes (optional)</mat-label>
+            <textarea matInput [(ngModel)]="newClient.notes" name="notes"></textarea>
+          </mat-form-field>
+        </div>
+      </form>
+    </mat-card-content>
+    <mat-card-actions>
+      @if (isSaving) {
+        <mat-spinner diameter="24"></mat-spinner>
+      } @else {
+        <button mat-raised-button color="primary"
+          [disabled]="createForm.invalid"
+          (click)="createClient()">
+          Add Client
+        </button>
+      }
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- Edit Form -->
+  @if (isEditing && selectedClient) {
+    <mat-card class="form-card">
+      <mat-card-header>
+        <mat-card-title>Edit Client</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form #editForm="ngForm">
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Full Name</mat-label>
+              <input matInput [(ngModel)]="selectedClient.fullName" name="fullName" required #editFullName="ngModel" />
+              @if (editFullName.invalid && editFullName.touched) {
+                <mat-error>Full name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput [(ngModel)]="selectedClient.email" name="email" required email #editEmail="ngModel" />
+            @if (editEmail.invalid && editEmail.touched) {
+              @if (editEmail.errors?.['required']) {
+                <mat-error>Email is required</mat-error>
+              } @else if (editEmail.errors?.['email']) {
+                <mat-error>Enter a valid email address</mat-error>
+              }
+            }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Phone (optional)</mat-label>
+              <input matInput [(ngModel)]="selectedClient.phone" name="phone" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Company Name</mat-label>
+              <input matInput [(ngModel)]="selectedClient.companyName" name="companyName" required #editCompanyName="ngModel" />
+              @if (editCompanyName.invalid && editCompanyName.touched) {
+                <mat-error>Company name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Status</mat-label>
+              <mat-select [(ngModel)]="selectedClient.status" name="status">
+                <mat-option [value]="0">Active</mat-option>
+                <mat-option [value]="1">Pending</mat-option>
+                <mat-option [value]="2">Inactive</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Account Manager (optional)</mat-label>
+              <mat-select [(ngModel)]="selectedClient.accountManagerId" name="accountManagerId">
+                <mat-option [value]="undefined">— None —</mat-option>
+                @for (manager of accountManagers; track manager.id) {
+                  <mat-option [value]="manager.id">
+                    {{ manager.name }} — {{ manager.email }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Notes (optional)</mat-label>
+              <textarea matInput [(ngModel)]="selectedClient.notes" name="notes"></textarea>
+            </mat-form-field>
+          </div>
+        </form>
+      </mat-card-content>
+      <mat-card-actions>
+        @if (isSaving) {
+          <mat-spinner diameter="24"></mat-spinner>
+        } @else {
+          <button mat-raised-button color="primary"
+            [disabled]="editForm.invalid"
+            (click)="updateClient()">
+            Save
+          </button>
+          <button mat-button (click)="cancelEdit()">Cancel</button>
+        }
+      </mat-card-actions>
+    </mat-card>
+  }
+
+  <!-- Clients Table -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>All Clients</mat-card-title>
+      <span class="spacer"></span>
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Status</mat-label>
+        <mat-select [(ngModel)]="statusFilter">
+          <mat-option value="All">All</mat-option>
+          <mat-option value="Active">Active</mat-option>
+          <mat-option value="Pending">Pending</mat-option>
+          <mat-option value="Inactive">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search</mat-label>
+        <input matInput [(ngModel)]="searchTerm"/>
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </mat-card-header>
+    <mat-card-content>
+      @if (isLoading) {
+        <div class="spinner-container">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+      } @else {
+      <table mat-table [dataSource]="filteredClients" class="full-width">
+
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let client">{{ client.fullName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="companyName">
+          <th mat-header-cell *matHeaderCellDef>Company</th>
+          <td mat-cell *matCellDef="let client">{{ client.companyName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let client">
+            <mat-select [value]="client.status" (selectionChange)="updateStatus(client, $event.value)">
+              <mat-option [value]="0">Active</mat-option>
+              <mat-option [value]="1">Pending</mat-option>
+              <mat-option [value]="2">Inactive</mat-option>
+            </mat-select>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="accountManager">
+          <th mat-header-cell *matHeaderCellDef>Account Manager</th>
+          <td mat-cell *matCellDef="let client">{{ client.accountManager?.name ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let client">
+            <button mat-icon-button (click)="selectClient(client)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="viewClient(client.id)">
+              <mat-icon>account_circle</mat-icon>
+            </button>
+            <button mat-icon-button (click)="deleteClient(client.id)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+      }
+    </mat-card-content>
+  </mat-card>
+
+</div>

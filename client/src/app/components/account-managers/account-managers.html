@@ -1,0 +1,6 @@
+<h2>Account Managers</h2>
+<ul>
+  @for (manager of accountManagers; track manager.id) {
+    <li>{{ manager.name }} — {{ manager.email }}</li>
+  }
+</ul>

@@ -1,0 +1,11 @@
+# Angular
+client/node_modules/
+client/.angular/
+
+# ASP.NET
+api/bin/
+api/obj/
+*.db
+
+# VS files
+.vs/

@@ -1,0 +1,153 @@
+@if (isLoading) {
+  <div class="spinner-container">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+} @else if (client) {
+  <div class="page-container">
+
+    <div class="header-row">
+      <button mat-icon-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+    </div>
+
+    @if (!isEditing) {
+      <mat-card class="detail-card">
+        <mat-card-header>
+          <mat-card-title>Client Details</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="label">Full Name</span>
+              <span>{{ client.fullName }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Company</span>
+              <span>{{ client.companyName }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Email</span>
+              <span>{{ client.email }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Phone</span>
+              <span>{{ client.phone ?? '—' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Status</span>
+              <span>{{ getStatusLabel(client.status) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Account Manager</span>
+              <span>{{ client.accountManager?.name ?? '—' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Created</span>
+              <span>{{ client.createdAt | date:'shortDate' }}</span>
+            </div>
+            <div class="detail-item full-width">
+              <span class="label">Notes</span>
+              <span>{{ client.notes ?? '—' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-raised-button color="primary" (click)="startEdit()">
+            <mat-icon>edit</mat-icon> Edit
+          </button>
+          <button mat-raised-button (click)="deleteClient()">
+            <mat-icon>delete</mat-icon> Delete
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+
+    @if (isEditing && editedClient) {
+    <mat-card class="form-card">
+        <mat-card-header>
+        <mat-card-title>Edit {{ client.fullName }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+        <form #editForm="ngForm">
+            <div class="form-grid">
+            <mat-form-field appearance="outline">
+                <mat-label>Full Name</mat-label>
+                <input matInput [(ngModel)]="editedClient.fullName" name="fullName" required #fullName="ngModel" />
+                @if (fullName.invalid && fullName.touched) {
+                <mat-error>Full name is required</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput [(ngModel)]="editedClient.email" name="email" required email #email="ngModel" />
+                @if (email.invalid && email.touched) {
+                @if (email.errors?.['required']) {
+                    <mat-error>Email is required</mat-error>
+                } @else if (email.errors?.['email']) {
+                    <mat-error>Enter a valid email address</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Phone (optional)</mat-label>
+                <input matInput [(ngModel)]="editedClient.phone" name="phone" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Company Name</mat-label>
+                <input matInput [(ngModel)]="editedClient.companyName" name="companyName" required #companyName="ngModel" />
+                @if (companyName.invalid && companyName.touched) {
+                <mat-error>Company name is required</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Status</mat-label>
+                <mat-select [(ngModel)]="editedClient.status" name="status">
+                <mat-option [value]="0">Active</mat-option>
+                <mat-option [value]="1">Pending</mat-option>
+                <mat-option [value]="2">Inactive</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Account Manager (optional)</mat-label>
+                <mat-select [(ngModel)]="editedClient.accountManagerId" name="accountManagerId">
+                <mat-option [value]="undefined">— None —</mat-option>
+                @for (manager of accountManagers; track manager.id) {
+                    <mat-option [value]="manager.id">
+                    {{ manager.name }} — {{ manager.email }}
+                    </mat-option>
+                }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Notes (optional)</mat-label>
+                <textarea matInput [(ngModel)]="editedClient.notes" name="notes"></textarea>
+            </mat-form-field>
+            </div>
+        </form>
+        </mat-card-content>
+        <mat-card-actions>
+        @if (isSaving) {
+            <mat-spinner diameter="24"></mat-spinner>
+        } @else {
+            <button mat-raised-button color="primary"
+            [disabled]="editForm.invalid"
+            (click)="saveEdit()">
+            Save
+            </button>
+            <button mat-button (click)="cancelEdit()">Cancel</button>
+        }
+        </mat-card-actions>
+    </mat-card>
+    }
+
+  </div>
+} @else {
+  <p>Client not found.</p>
+}
